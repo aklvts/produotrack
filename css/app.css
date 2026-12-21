@@ -490,6 +490,28 @@ select {
   margin-top: 8px;
 }
 
+.disclaimer-gate {
+  z-index: 60;
+}
+
+.disclaimer-view {
+  z-index: 55;
+}
+
+.disclaimer-copy p {
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+
+.disclaimer-link {
+  width: 100%;
+  margin: 8px 0 4px;
+}
+
+.primary-btn:disabled {
+  opacity: 0.5;
+}
+
 .toast {
   position: fixed;
   left: 50%;

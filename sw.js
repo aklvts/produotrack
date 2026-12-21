@@ -1,4 +1,4 @@
-const CACHE_NAME = "produotrack-v19";
+const CACHE_NAME = "produotrack-v20";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const APP_SHELL = [
   "./js/backup.js",
   "./js/constants.js",
   "./js/datetime.js",
+  "./js/disclaimer.js",
   "./js/export-image.js",
   "./js/i18n.js",
   "./js/icons.js",

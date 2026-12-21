@@ -6,6 +6,7 @@ export function createSettingsPanel({
   onChange,
   onExport,
   onImport,
+  onOpenDisclaimer,
 }) {
   const languageSelect = root.querySelector("#languageSelect");
   const startHourSelect = root.querySelector("#startHourSelect");
@@ -124,6 +125,10 @@ export function createSettingsPanel({
     const button = event.target.closest("[data-remove-symptom]");
     if (!button) return;
     onChange({ removeSymptomId: button.dataset.removeSymptom });
+  });
+
+  root.querySelector("#disclaimerLink").addEventListener("click", () => {
+    onOpenDisclaimer?.();
   });
 
   root.querySelectorAll("[data-close-settings]").forEach((node) => {

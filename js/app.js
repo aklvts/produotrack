@@ -10,6 +10,7 @@ import {
 import { applyI18n, setLanguage, symptomLabel, t } from "./i18n.js";
 import { icon } from "./icons.js";
 import { registerServiceWorker } from "./pwa.js";
+import { createDisclaimerUi } from "./disclaimer.js";
 import { createRecordModal } from "./record-modal.js";
 import { createSelectionController } from "./selection.js";
 import { createSettingsPanel } from "./settings.js";
@@ -131,8 +132,24 @@ const modal = createRecordModal({
   },
 });
 
+const appRoot = document.querySelector("#app");
+
+const disclaimerUi = createDisclaimerUi({
+  gateRoot: document.querySelector("#disclaimerGate"),
+  viewRoot: document.querySelector("#disclaimerRoot"),
+  onAccept: async () => {
+    state.settings = await setSettings({ disclaimerAccepted: true });
+    appRoot.removeAttribute("inert");
+    if (!state.anchorDayStart) {
+      state.anchorDayStart = getMonitoringDayStart(new Date(), state.settings.startHour);
+    }
+    await render();
+  },
+});
+
 const settingsPanel = createSettingsPanel({
   root: document.querySelector("#settingsRoot"),
+  onOpenDisclaimer: () => disclaimerUi.openView(),
   onChange: async (patch) => {
     if (patch.addSymptom) {
       const label = patch.addSymptom.trim();
@@ -157,6 +174,7 @@ const settingsPanel = createSettingsPanel({
     }
     if (patch.language) {
       await setLanguage(state.settings.language);
+      disclaimerUi.refresh();
     }
     if (patch.startHour != null) {
       const current = state.anchorDayStart;
@@ -177,6 +195,7 @@ const settingsPanel = createSettingsPanel({
     if (restored) {
       state.settings = await getSettings();
       await setLanguage(state.settings.language);
+      disclaimerUi.refresh();
       state.anchorDayStart = getMonitoringDayStart(new Date(), state.settings.startHour);
       await render();
     }
@@ -280,8 +299,14 @@ async function boot() {
     await migrateSymptomStorage();
     state.settings = await getSettings();
     await setLanguage(state.settings.language);
-    state.anchorDayStart = getMonitoringDayStart(new Date(), state.settings.startHour);
-    await render();
+    paintChrome();
+    if (!state.settings.disclaimerAccepted) {
+      appRoot.setAttribute("inert", "");
+      disclaimerUi.openGate();
+    } else {
+      state.anchorDayStart = getMonitoringDayStart(new Date(), state.settings.startHour);
+      await render();
+    }
     await registerServiceWorker();
   } catch {
     document.body.textContent = t("loadError") || "The app could not load.";

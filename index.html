@@ -158,9 +158,53 @@
         </div>
 
         <p class="notice" data-i18n="localOnly"></p>
-        <p class="hint" data-i18n="disclaimer"></p>
+        <p class="hint" data-i18n="notClinicallyValidated"></p>
+        <button type="button" id="disclaimerLink" class="text-btn disclaimer-link" data-i18n="disclaimerLink"></button>
         <p class="hint" data-i18n="installHint"></p>
         <p id="settingsStatus" class="status" hidden></p>
+      </section>
+    </div>
+
+    <div id="disclaimerGate" class="modal-root disclaimer-gate hidden" hidden>
+      <div class="sheet-backdrop"></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="disclaimerGateTitle">
+        <header class="sheet-header">
+          <h2 id="disclaimerGateTitle" data-i18n="disclaimerTitle"></h2>
+        </header>
+        <div class="disclaimer-copy">
+          <p data-i18n="disclaimerP1"></p>
+          <p data-i18n="disclaimerP2"></p>
+          <p data-i18n="disclaimerP3"></p>
+          <p data-i18n="disclaimerP4"></p>
+          <p data-i18n="notClinicallyValidated"></p>
+        </div>
+        <label class="check-row">
+          <input id="disclaimerAcceptInput" type="checkbox" />
+          <span data-i18n="disclaimerAccept"></span>
+        </label>
+        <div class="sheet-actions">
+          <button type="button" id="disclaimerContinueBtn" class="primary-btn" data-i18n="disclaimerContinue" disabled></button>
+        </div>
+      </section>
+    </div>
+
+    <div id="disclaimerRoot" class="modal-root disclaimer-view hidden" hidden>
+      <div class="sheet-backdrop" data-close-disclaimer></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="disclaimerViewTitle">
+        <header class="sheet-header">
+          <h2 id="disclaimerViewTitle" data-i18n="disclaimerTitle"></h2>
+          <button type="button" class="icon-btn" data-close-disclaimer data-i18n-aria="close"></button>
+        </header>
+        <div class="disclaimer-copy">
+          <p data-i18n="disclaimerP1"></p>
+          <p data-i18n="disclaimerP2"></p>
+          <p data-i18n="disclaimerP3"></p>
+          <p data-i18n="disclaimerP4"></p>
+          <p data-i18n="notClinicallyValidated"></p>
+        </div>
+        <div class="sheet-actions">
+          <button type="button" class="primary-btn" data-close-disclaimer data-i18n="close"></button>
+        </div>
       </section>
     </div>
 

@@ -1,6 +1,6 @@
 # ProDuoTrack
 
-ProDuoTrack is a touch-first Progressive Web App for recording the daily condition of a Parkinson's patient receiving Produodopa treatment. It is a personal monitoring diary, not a diagnostic or treatment-recommendation system.
+ProDuoTrack is a touch-first Progressive Web App for recording the daily condition of a Parkinson's patient receiving Produodopa treatment. It is a personal monitoring diary, not a diagnostic or treatment-recommendation system. It has not been clinically validated. See [DISCLAIMER.md](DISCLAIMER.md).
 
 The first version stores all observations locally in the browser (IndexedDB). It is designed so a later synchronization layer can be added without rewriting the user interface.
 
@@ -86,7 +86,7 @@ Each recorded 30-minute interval is stored as:
 - `sleeping` is `true` (sleeping) or `false` (awake). Older records may still have `null` if sleep was never chosen.
 - New records default the dose to `base` during local daytime and `low` during local night. Daytime starts at the monitoring-day start hour and night starts at 22:00.
 - Stored values are language-independent. Notes are kept exactly as entered.
-- Application preferences (`language`, `startHour`, `viewDays`, `symptoms`) are stored separately from interval records.
+- Application preferences (`language`, `startHour`, `viewDays`, `symptoms`, `disclaimerAccepted`) are stored separately from interval records.
 - Symptom options are managed in Settings. Records store symptom IDs only; labels come from translations or from custom names in Settings.
 
 A monitoring day is 24 hours beginning at the configured start hour. Changing the start hour only rearranges the timeline. Existing timestamps are not modified.
@@ -134,14 +134,16 @@ Keep backups private. They contain health observations.
 ## Testing on a phone or tablet
 
 1. Deploy or serve the app over HTTP locally, or HTTPS for a real device install.
-2. Open the timeline and confirm 7 day columns with 48 cells each.
-3. Tap a cell, record a condition, save, then reload the page and confirm the record remains.
-4. Long-press and drag within one day to select several cells, then save.
-5. Change language and confirm the interface updates immediately while stored values stay the same.
-6. Change the starting hour and confirm existing records keep their original times.
-7. After the first load, disable the network and confirm the app still opens and saved data remains available.
-8. Check both a phone-sized screen and a tablet-sized screen. Cells should remain tappable, and scrolling should not create accidental selections.
-9. Use the share button and confirm the saved image contains the whole timeline, not only the rows currently on screen.
+2. On first launch, read the medical disclaimer, tick the acknowledgement checkbox, and continue. Confirm the timeline stays blocked until that happens.
+3. Open the timeline and confirm 7 day columns with 48 cells each.
+4. Tap a cell, record a condition, save, then reload the page and confirm the record remains.
+5. Long-press and drag within one day to select several cells, then save.
+6. Change language and confirm the interface updates immediately while stored values stay the same.
+7. Change the starting hour and confirm existing records keep their original times.
+8. After the first load, disable the network and confirm the app still opens and saved data remains available.
+9. Check both a phone-sized screen and a tablet-sized screen. Cells should remain tappable, and scrolling should not create accidental selections.
+10. Use the share button and confirm the saved image contains the whole timeline, not only the rows currently on screen.
+11. Open Settings and confirm the medical disclaimer can be reopened, including the statement that the app has not been clinically validated.
 
 ## Privacy
 
@@ -149,3 +151,5 @@ Keep backups private. They contain health observations.
 - No transmission of patient data to third parties in version 1
 - Local-only mode is shown in the interface
 - The app does not interpret observations as diagnoses or recommend treatment changes
+- First launch requires acknowledgement of the medical disclaimer
+- The full disclaimer is also available from Settings and in `DISCLAIMER.md`

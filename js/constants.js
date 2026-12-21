@@ -62,4 +62,5 @@ export const SETTINGS_DEFAULTS = {
   viewDays: DEFAULT_VIEW_DAYS,
   symptoms: DEFAULT_SYMPTOMS,
   symptomCatalogVersion: SYMPTOM_CATALOG_VERSION,
+  disclaimerAccepted: false,
 };

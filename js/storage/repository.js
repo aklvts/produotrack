@@ -279,9 +279,11 @@ export async function importBackup(payload, { replace = true } = {}) {
   }
 
   if (payload.settings && typeof payload.settings === "object") {
+    const current = await getSettings();
     await setSettings({
       ...payload.settings,
       symptomCatalogVersion: payload.settings.symptomCatalogVersion ?? 1,
+      disclaimerAccepted: current.disclaimerAccepted,
     });
   }
 }
