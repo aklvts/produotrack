@@ -93,7 +93,6 @@ button {
 }
 
 .range-nav,
-.view-switch,
 .selection-actions,
 .choice-row,
 .sheet-actions {
@@ -104,20 +103,7 @@ button {
 
 .date-range {
   margin: 0;
-  flex: 1 1 180px;
-}
-
-.view-switch {
-  flex-wrap: nowrap;
-  width: 100%;
-  gap: 6px;
-}
-
-.view-switch .chip {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 0 6px;
-  white-space: nowrap;
+  flex: 1 1 140px;
 }
 
 .icon-btn,
@@ -459,16 +445,23 @@ button {
   padding: 8px 10px;
 }
 
+.view-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.view-options .choice {
+  width: 100%;
+}
+
 .settings-sheet .choice-row:has([data-settings-view]) {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .settings-sheet [data-settings-view] {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 calc(50% - 8px);
   width: auto;
-  padding: 8px 4px;
-  white-space: nowrap;
 }
 
 .choice.condition-very_good { border-color: #2e7d32; }

@@ -43,11 +43,29 @@ function paintChrome() {
   applyI18n(document);
   document.querySelector("#prevDays").innerHTML = icon("chevronLeft");
   document.querySelector("#nextDays").innerHTML = icon("chevronRight");
+  document.querySelector("#viewBtn").innerHTML = icon("calendar");
   document.querySelector("#exportImageBtn").innerHTML = icon("share");
   document.querySelector("#settingsBtn").innerHTML = icon("settings");
   document.querySelectorAll("[data-view]").forEach((button) => {
     button.classList.toggle("active", Number(button.dataset.view) === state.settings.viewDays);
   });
+}
+
+const viewRoot = document.querySelector("#viewRoot");
+
+function openViewMenu() {
+  applyI18n(viewRoot);
+  viewRoot.querySelector("[data-close-view].icon-btn").innerHTML = icon("x");
+  viewRoot.querySelectorAll("[data-view]").forEach((button) => {
+    button.classList.toggle("active", Number(button.dataset.view) === state.settings.viewDays);
+  });
+  viewRoot.hidden = false;
+  viewRoot.classList.remove("hidden");
+}
+
+function closeViewMenu() {
+  viewRoot.hidden = true;
+  viewRoot.classList.add("hidden");
 }
 
 async function loadVisibleRecords() {
@@ -242,10 +260,17 @@ document.querySelector("#todayBtn").addEventListener("click", async () => {
   await render();
 });
 
+document.querySelector("#viewBtn").addEventListener("click", openViewMenu);
+
+viewRoot.querySelectorAll("[data-close-view]").forEach((node) => {
+  node.addEventListener("click", closeViewMenu);
+});
+
 document.querySelectorAll("[data-view]").forEach((button) => {
   button.addEventListener("click", async () => {
     state.settings = await setSettings({ viewDays: Number(button.dataset.view) });
     selection.clearSelection();
+    closeViewMenu();
     await render();
   });
 });

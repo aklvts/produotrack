@@ -1,4 +1,4 @@
-const CACHE_NAME = "produotrack-v22";
+const CACHE_NAME = "produotrack-v24";
 const APP_SHELL = [
   "./",
   "./index.html",

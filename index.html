@@ -25,6 +25,7 @@
           <strong data-i18n="appName">ProDuoTrack</strong>
           <span data-i18n="appSubtitle"></span>
         </div>
+        <button type="button" id="viewBtn" class="icon-btn" data-i18n-aria="openView" data-i18n-title="viewMode"></button>
         <button type="button" id="exportImageBtn" class="icon-btn" data-i18n-aria="exportImageAria" data-i18n-title="exportImage"></button>
         <button type="button" id="settingsBtn" class="icon-btn" data-i18n-aria="openSettings" data-i18n-title="settings"></button>
         <div class="range-nav">
@@ -33,12 +34,6 @@
           <button type="button" id="nextDays" class="icon-btn" data-i18n-aria="next"></button>
         </div>
         <p id="dateRange" class="date-range"></p>
-        <div class="view-switch" role="group">
-          <button type="button" class="chip" data-view="1" data-i18n="view.day" data-i18n-aria="view.dayAria"></button>
-          <button type="button" class="chip" data-view="3" data-i18n="view.three" data-i18n-aria="view.threeAria"></button>
-          <button type="button" class="chip" data-view="7" data-i18n="view.week" data-i18n-aria="view.weekAria"></button>
-          <button type="button" class="chip" data-view="14" data-i18n="view.fortnight" data-i18n-aria="view.fortnightAria"></button>
-        </div>
       </header>
 
       <p class="local-banner" data-i18n="localOnly"></p>
@@ -131,10 +126,10 @@
         <fieldset class="field">
           <legend data-i18n="viewMode"></legend>
           <div class="choice-row">
-            <button type="button" class="choice" data-settings-view="1" data-i18n="view.day" data-i18n-aria="view.dayAria"></button>
-            <button type="button" class="choice" data-settings-view="3" data-i18n="view.three" data-i18n-aria="view.threeAria"></button>
-            <button type="button" class="choice" data-settings-view="7" data-i18n="view.week" data-i18n-aria="view.weekAria"></button>
-            <button type="button" class="choice" data-settings-view="14" data-i18n="view.fortnight" data-i18n-aria="view.fortnightAria"></button>
+            <button type="button" class="choice" data-settings-view="1" data-i18n="view.day"></button>
+            <button type="button" class="choice" data-settings-view="3" data-i18n="view.three"></button>
+            <button type="button" class="choice" data-settings-view="7" data-i18n="view.week"></button>
+            <button type="button" class="choice" data-settings-view="14" data-i18n="view.fortnight"></button>
           </div>
         </fieldset>
 
@@ -162,6 +157,22 @@
         <button type="button" id="disclaimerLink" class="text-btn disclaimer-link" data-i18n="disclaimerLink"></button>
         <p class="hint" data-i18n="installHint"></p>
         <p id="settingsStatus" class="status" hidden></p>
+      </section>
+    </div>
+
+    <div id="viewRoot" class="modal-root hidden" hidden>
+      <div class="sheet-backdrop" data-close-view></div>
+      <section class="sheet view-sheet" role="dialog" aria-modal="true" aria-labelledby="viewTitle">
+        <header class="sheet-header">
+          <h2 id="viewTitle" data-i18n="viewMode"></h2>
+          <button type="button" class="icon-btn" data-close-view data-i18n-aria="close"></button>
+        </header>
+        <div class="view-options">
+          <button type="button" class="choice" data-view="1" data-i18n="view.day"></button>
+          <button type="button" class="choice" data-view="3" data-i18n="view.three"></button>
+          <button type="button" class="choice" data-view="7" data-i18n="view.week"></button>
+          <button type="button" class="choice" data-view="14" data-i18n="view.fortnight"></button>
+        </div>
       </section>
     </div>
 
