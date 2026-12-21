@@ -105,11 +105,6 @@ export function renderTimeline({
             "beforeend",
             `<span class="sleep-icon" title="${t("sleepingIcon")}">${icon("moon")}</span>`
           );
-        } else if (record.sleeping === false) {
-          cell.insertAdjacentHTML(
-            "beforeend",
-            `<span class="sleep-icon" title="${t("awakeIcon")}">${icon("eye")}</span>`
-          );
         }
         if (record.extraDose) {
           cell.classList.add("has-extra");

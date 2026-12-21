@@ -1,6 +1,8 @@
 import { LONG_PRESS_MS, MOVE_THRESHOLD_PX } from "./constants.js";
 
 const LONG_PRESS_CANCEL_PX = 24;
+const AUTO_SCROLL_EDGE_PX = 56;
+const AUTO_SCROLL_MAX_STEP = 18;
 
 export function createSelectionController({
   timeline,
@@ -21,6 +23,9 @@ export function createSelectionController({
     longPressTimer: null,
     longPressActive: false,
     downAt: 0,
+    lastX: 0,
+    lastY: 0,
+    autoScrollRaf: null,
   };
 
   function cellsInDay(dayKey) {
@@ -48,6 +53,7 @@ export function createSelectionController({
   }
 
   function clearSelection() {
+    stopAutoScroll();
     state.selected = new Set();
     state.dayKey = null;
     state.anchorIndex = null;
@@ -83,7 +89,10 @@ export function createSelectionController({
   }
 
   function cellFromPoint(x, y) {
-    const node = document.elementFromPoint(x, y);
+    const rect = timeline.getBoundingClientRect();
+    const clampedX = Math.min(Math.max(x, rect.left + 4), rect.right - 4);
+    const clampedY = Math.min(Math.max(y, rect.top + 4), rect.bottom - 4);
+    const node = document.elementFromPoint(clampedX, clampedY);
     return node?.closest?.(".cell") || null;
   }
 
@@ -95,7 +104,59 @@ export function createSelectionController({
     }
   }
 
+  function stopAutoScroll() {
+    if (state.autoScrollRaf) {
+      cancelAnimationFrame(state.autoScrollRaf);
+      state.autoScrollRaf = null;
+    }
+  }
+
+  function applyPointerSelection() {
+    const cell = cellFromPoint(state.lastX, state.lastY);
+    if (state.longPressActive) {
+      if (cell && cell.dataset.day === state.startCell?.dataset.day) {
+        selectRange(state.startCell, cell);
+        state.anchorIndex = Number(state.startCell.dataset.index);
+      }
+      return;
+    }
+    if (state.selectionMode) extendToCell(cell);
+  }
+
+  function autoScrollStep() {
+    state.autoScrollRaf = null;
+    if (!state.selecting || !(state.longPressActive || state.selectionMode)) return;
+
+    const rect = timeline.getBoundingClientRect();
+    let delta = 0;
+    if (state.lastY >= rect.bottom - AUTO_SCROLL_EDGE_PX) {
+      const depth = state.lastY - (rect.bottom - AUTO_SCROLL_EDGE_PX);
+      delta = Math.min(AUTO_SCROLL_MAX_STEP, Math.max(4, Math.ceil(depth / 3)));
+    } else if (state.lastY <= rect.top + AUTO_SCROLL_EDGE_PX) {
+      const depth = rect.top + AUTO_SCROLL_EDGE_PX - state.lastY;
+      delta = -Math.min(AUTO_SCROLL_MAX_STEP, Math.max(4, Math.ceil(depth / 3)));
+    }
+
+    if (!delta) return;
+
+    const previous = timeline.scrollTop;
+    timeline.scrollTop += delta;
+    if (timeline.scrollTop !== previous) {
+      applyPointerSelection();
+      state.autoScrollRaf = requestAnimationFrame(autoScrollStep);
+    }
+  }
+
+  function updateAutoScroll(x, y) {
+    state.lastX = x;
+    state.lastY = y;
+    if (!state.autoScrollRaf) {
+      state.autoScrollRaf = requestAnimationFrame(autoScrollStep);
+    }
+  }
+
   function endPointer() {
+    stopAutoScroll();
     timeline.classList.remove("selecting");
     state.selecting = false;
     state.pointerId = null;
@@ -113,6 +174,7 @@ export function createSelectionController({
     capturePointer(state.pointerId);
     selectRange(cell, cell);
     navigator.vibrate?.(18);
+    updateAutoScroll(state.lastX || state.startX, state.lastY || state.startY);
   }
 
   function onPointerDown(event) {
@@ -124,6 +186,8 @@ export function createSelectionController({
     state.startCell = cell;
     state.startX = event.clientX;
     state.startY = event.clientY;
+    state.lastX = event.clientX;
+    state.lastY = event.clientY;
     state.moved = false;
     state.longPressActive = false;
     state.selecting = true;
@@ -165,15 +229,10 @@ export function createSelectionController({
 
     if (distance > MOVE_THRESHOLD_PX) state.moved = true;
     event.preventDefault();
-    const cell = cellFromPoint(event.clientX, event.clientY);
-    if (state.longPressActive) {
-      if (cell && cell.dataset.day === state.startCell?.dataset.day) {
-        selectRange(state.startCell, cell);
-        state.anchorIndex = Number(state.startCell.dataset.index);
-      }
-      return;
-    }
-    extendToCell(cell);
+    state.lastX = event.clientX;
+    state.lastY = event.clientY;
+    applyPointerSelection();
+    updateAutoScroll(event.clientX, event.clientY);
   }
 
   function onPointerUp(event) {
@@ -182,12 +241,14 @@ export function createSelectionController({
     const wasLongPress = state.longPressActive;
     const moved = state.moved;
     const inSelectionMode = state.selectionMode;
+    const lastX = state.lastX;
+    const lastY = state.lastY;
     endPointer();
 
     if (wasLongPress) return;
 
     if (inSelectionMode) {
-      if (cell) extendToCell(cellFromPoint(event.clientX, event.clientY) || cell);
+      if (cell) extendToCell(cellFromPoint(lastX, lastY) || cell);
       return;
     }
 

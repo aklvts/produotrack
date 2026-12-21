@@ -218,8 +218,8 @@ export async function renderTimelineImage({
 
       if (!hasRecord) continue;
 
-      if (record.sleeping === true || record.sleeping === false) {
-        const icon = await iconFor(iconCache, record.sleeping ? "moon" : "eye", foreground);
+      if (record.sleeping === true) {
+        const icon = await iconFor(iconCache, "moon", foreground);
         ctx.drawImage(icon, x + 2, y + 1, 12, 12);
       }
 

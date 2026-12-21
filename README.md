@@ -85,6 +85,7 @@ Each recorded 30-minute interval is stored as:
 - Empty intervals are not stored until something is recorded.
 - `sleeping` is `true` (sleeping) or `false` (awake). Older records may still have `null` if sleep was never chosen.
 - New records default the dose to `base` during local daytime and `low` during local night. Daytime starts at the monitoring-day start hour and night starts at 22:00.
+- New records default sleep to awake during local daytime and sleeping during local night. The timeline shows a moon only when the patient was sleeping.
 - Stored values are language-independent. Notes are kept exactly as entered.
 - Application preferences (`language`, `startHour`, `viewDays`, `symptoms`, `disclaimerAccepted`) are stored separately from interval records.
 - Symptom options are managed in Settings. Records store symptom IDs only; labels come from translations or from custom names in Settings.
@@ -137,7 +138,7 @@ Keep backups private. They contain health observations.
 2. On first launch, read the medical disclaimer, tick the acknowledgement checkbox, and continue. Confirm the timeline stays blocked until that happens.
 3. Open the timeline and confirm 7 day columns with 48 cells each.
 4. Tap a cell, record a condition, save, then reload the page and confirm the record remains.
-5. Long-press a cell to enter selection mode, then drag or tap other cells of the same day to select several intervals, then save.
+5. Long-press a cell to enter selection mode, then drag or tap other cells of the same day to select several intervals, then save. While dragging, hold near the top or bottom edge to scroll and keep selecting cells that were off screen.
 6. Change language and confirm the interface updates immediately while stored values stay the same.
 7. Change the starting hour and confirm existing records keep their original times.
 8. After the first load, disable the network and confirm the app still opens and saved data remains available.

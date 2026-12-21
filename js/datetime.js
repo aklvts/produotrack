@@ -145,3 +145,7 @@ export function isNightLocalTime(date, startHour = DEFAULT_START_HOUR) {
 export function defaultDoseForLocalTime(date, startHour = DEFAULT_START_HOUR) {
   return isNightLocalTime(date, startHour) ? "low" : "base";
 }
+
+export function defaultSleepForLocalTime(date, startHour = DEFAULT_START_HOUR) {
+  return isNightLocalTime(date, startHour);
+}

@@ -1,5 +1,5 @@
 import { CONDITIONS, DOSE_LEVELS } from "./constants.js";
-import { defaultDoseForLocalTime, formatFullDate, formatTime, localeTag } from "./datetime.js";
+import { defaultDoseForLocalTime, defaultSleepForLocalTime, formatFullDate, formatTime, localeTag } from "./datetime.js";
 import { applyI18n, conditionLabel, doseLabel, getLanguage, symptomLabel, t } from "./i18n.js";
 import { icon } from "./icons.js";
 
@@ -142,7 +142,7 @@ export function createRecordModal({ root, onSave, onClose }) {
       return {
         condition: null,
         doseLevel: creating ? defaultDoseForLocalTime(targets[index].start, startHour) : null,
-        sleeping: null,
+        sleeping: creating ? defaultSleepForLocalTime(targets[index].start, startHour) : null,
         extraDose: false,
         notes: "",
         symptoms: [],
