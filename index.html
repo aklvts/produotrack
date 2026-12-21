@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="el-GR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1f4e5f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ProDuoTrack" />
+    <meta name="description" content="ProDuoTrack daily monitoring diary" />
+    <title>ProDuoTrack</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header class="topbar">
+        <div class="brand">
+          <strong data-i18n="appName">ProDuoTrack</strong>
+          <span data-i18n="appSubtitle"></span>
+        </div>
+        <button type="button" id="exportImageBtn" class="icon-btn" data-i18n-aria="exportImageAria" data-i18n-title="exportImage"></button>
+        <button type="button" id="settingsBtn" class="icon-btn" data-i18n-aria="openSettings" data-i18n-title="settings"></button>
+        <div class="range-nav">
+          <button type="button" id="prevDays" class="icon-btn" data-i18n-aria="previous"></button>
+          <button type="button" id="todayBtn" class="text-btn" data-i18n="today"></button>
+          <button type="button" id="nextDays" class="icon-btn" data-i18n-aria="next"></button>
+        </div>
+        <p id="dateRange" class="date-range"></p>
+        <div class="view-switch" role="group">
+          <button type="button" class="chip" data-view="1" data-i18n="view.day"></button>
+          <button type="button" class="chip" data-view="3" data-i18n="view.three"></button>
+          <button type="button" class="chip" data-view="7" data-i18n="view.week"></button>
+          <button type="button" class="chip" data-view="14" data-i18n="view.fortnight"></button>
+        </div>
+      </header>
+
+      <p class="local-banner" data-i18n="localOnly"></p>
+
+      <main class="timeline-shell">
+        <div id="timeline" class="timeline" tabindex="0"></div>
+      </main>
+
+      <div id="selectionBar" class="selection-bar hidden" hidden>
+        <p id="selectionLabel"></p>
+        <div class="selection-actions">
+          <button type="button" id="clearSelectionBtn" class="text-btn" data-i18n="clearSelection"></button>
+          <button type="button" id="recordSelectionBtn" class="primary-btn" data-i18n="recordSelection"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modalRoot" class="modal-root hidden" hidden>
+      <div class="sheet-backdrop" data-close-modal></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <header class="sheet-header">
+          <h2 id="sheetTitle"></h2>
+          <button type="button" class="icon-btn" data-close-modal data-i18n-aria="close"></button>
+        </header>
+        <p id="sheetInterval" class="sheet-interval"></p>
+        <p id="overwriteNotice" class="notice hidden" hidden data-i18n="overwriteNotice"></p>
+        <p id="unchangedHint" class="hint hidden" hidden data-i18n="unchangedHint"></p>
+
+        <fieldset class="field">
+          <legend data-i18n="condition"></legend>
+          <div id="conditionChoices" class="choice-grid"></div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend data-i18n="doseLevel"></legend>
+          <div id="doseChoices" class="choice-row"></div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend data-i18n="sleeping"></legend>
+          <div id="sleepChoices" class="choice-row"></div>
+        </fieldset>
+
+        <label class="check-row">
+          <input id="extraDoseInput" type="checkbox" />
+          <span data-i18n="extraDoseGiven"></span>
+        </label>
+
+        <fieldset class="field">
+          <legend data-i18n="symptoms"></legend>
+          <div id="symptomChoices" class="choice-grid symptom-grid"></div>
+          <p id="symptomsEmpty" class="hint hidden" hidden data-i18n="symptomsEmpty"></p>
+        </fieldset>
+
+        <label class="field">
+          <span data-i18n="notes"></span>
+          <textarea id="notesInput" rows="3" data-i18n-placeholder="notesPlaceholder"></textarea>
+        </label>
+
+        <div class="sheet-actions">
+          <button type="button" id="clearRecordBtn" class="danger-btn" data-i18n="clear"></button>
+          <button type="button" id="cancelRecordBtn" class="text-btn" data-i18n="cancel"></button>
+          <button type="button" id="saveRecordBtn" class="primary-btn" data-i18n="save"></button>
+        </div>
+      </section>
+    </div>
+
+    <div id="settingsRoot" class="modal-root hidden" hidden>
+      <div class="sheet-backdrop" data-close-settings></div>
+      <section class="sheet settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <header class="sheet-header">
+          <h2 id="settingsTitle" data-i18n="settingsTitle"></h2>
+          <button type="button" class="icon-btn" data-close-settings data-i18n-aria="close"></button>
+        </header>
+
+        <label class="field">
+          <span data-i18n="language"></span>
+          <select id="languageSelect">
+            <option value="el" data-i18n="language.el"></option>
+            <option value="en" data-i18n="language.en"></option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span data-i18n="startHour"></span>
+          <select id="startHourSelect"></select>
+        </label>
+        <p class="hint" data-i18n="startHourHelp"></p>
+
+        <fieldset class="field">
+          <legend data-i18n="viewMode"></legend>
+          <div class="choice-row">
+            <button type="button" class="choice" data-settings-view="1" data-i18n="view.day"></button>
+            <button type="button" class="choice" data-settings-view="3" data-i18n="view.three"></button>
+            <button type="button" class="choice" data-settings-view="7" data-i18n="view.week"></button>
+            <button type="button" class="choice" data-settings-view="14" data-i18n="view.fortnight"></button>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <span data-i18n="symptoms"></span>
+          <p class="hint" data-i18n="symptomsHelp"></p>
+          <div id="symptomCatalog" class="symptom-catalog"></div>
+          <div class="symptom-add-row">
+            <input id="symptomInput" type="text" maxlength="80" data-i18n-placeholder="symptomPlaceholder" />
+            <button type="button" id="addSymptomBtn" class="primary-btn" data-i18n="addSymptom"></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span data-i18n="backup"></span>
+          <div class="choice-row">
+            <button type="button" id="exportBtn" class="choice" data-i18n="exportData"></button>
+            <button type="button" id="importBtn" class="choice" data-i18n="importData"></button>
+          </div>
+          <input id="importFile" type="file" accept="application/json,.json" hidden />
+        </div>
+
+        <p class="notice" data-i18n="localOnly"></p>
+        <p class="hint" data-i18n="disclaimer"></p>
+        <p class="hint" data-i18n="installHint"></p>
+        <p id="settingsStatus" class="status" hidden></p>
+      </section>
+    </div>
+
+    <div id="toast" class="toast hidden" hidden role="status"></div>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
