@@ -85,9 +85,9 @@ async function render() {
 }
 
 function updateSelectionBar(starts) {
-  const multi = starts.length > 1;
-  selectionBar.hidden = !multi;
-  selectionBar.classList.toggle("hidden", !multi);
+  const visible = starts.length > 0;
+  selectionBar.hidden = !visible;
+  selectionBar.classList.toggle("hidden", !visible);
   selectionLabel.textContent = t("selectionCount", { count: starts.length });
 }
 

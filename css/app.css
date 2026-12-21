@@ -108,7 +108,16 @@ button {
 }
 
 .view-switch {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  width: 100%;
+  gap: 6px;
+}
+
+.view-switch .chip {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 6px;
+  white-space: nowrap;
 }
 
 .icon-btn,
@@ -172,9 +181,15 @@ button {
   background: var(--surface);
 }
 
-.timeline.selecting {
+.timeline.selecting,
+.timeline.selection-mode {
   touch-action: none;
   user-select: none;
+}
+
+.timeline.selecting .cell,
+.timeline.selection-mode .cell {
+  touch-action: none;
 }
 
 .grid {
@@ -254,6 +269,7 @@ button {
   background: #fbfcfd;
   overflow: hidden;
   text-align: left;
+  touch-action: manipulation;
   -webkit-touch-callout: none;
   user-select: none;
 }
@@ -441,6 +457,18 @@ button {
   white-space: normal;
   line-height: 1.2;
   padding: 8px 10px;
+}
+
+.settings-sheet .choice-row:has([data-settings-view]) {
+  flex-wrap: nowrap;
+}
+
+.settings-sheet [data-settings-view] {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  padding: 8px 4px;
+  white-space: nowrap;
 }
 
 .choice.condition-very_good { border-color: #2e7d32; }

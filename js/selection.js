@@ -1,5 +1,7 @@
 import { LONG_PRESS_MS, MOVE_THRESHOLD_PX } from "./constants.js";
 
+const LONG_PRESS_CANCEL_PX = 24;
+
 export function createSelectionController({
   timeline,
   onTap,
@@ -8,6 +10,8 @@ export function createSelectionController({
   const state = {
     selected: new Set(),
     dayKey: null,
+    anchorIndex: null,
+    selectionMode: false,
     selecting: false,
     pointerId: null,
     startCell: null,
@@ -16,13 +20,19 @@ export function createSelectionController({
     moved: false,
     longPressTimer: null,
     longPressActive: false,
+    downAt: 0,
   };
 
   function cellsInDay(dayKey) {
     return [...timeline.querySelectorAll(`.cell[data-day="${dayKey}"]`)];
   }
 
+  function cellByIndex(dayKey, index) {
+    return timeline.querySelector(`.cell[data-day="${dayKey}"][data-index="${index}"]`);
+  }
+
   function paint() {
+    timeline.classList.toggle("selection-mode", state.selectionMode);
     timeline.querySelectorAll(".cell.selected").forEach((cell) => {
       cell.classList.remove("selected");
     });
@@ -33,12 +43,15 @@ export function createSelectionController({
     onSelectionChange({
       starts: [...state.selected],
       dayKey: state.dayKey,
+      selectionMode: state.selectionMode,
     });
   }
 
   function clearSelection() {
     state.selected = new Set();
     state.dayKey = null;
+    state.anchorIndex = null;
+    state.selectionMode = false;
     paint();
   }
 
@@ -62,9 +75,24 @@ export function createSelectionController({
     paint();
   }
 
+  function extendToCell(cell) {
+    if (!cell || !state.selectionMode || !state.dayKey) return;
+    if (cell.dataset.day !== state.dayKey) return;
+    const anchor = cellByIndex(state.dayKey, state.anchorIndex);
+    selectRange(anchor || cell, cell);
+  }
+
   function cellFromPoint(x, y) {
     const node = document.elementFromPoint(x, y);
     return node?.closest?.(".cell") || null;
+  }
+
+  function capturePointer(pointerId) {
+    try {
+      timeline.setPointerCapture?.(pointerId);
+    } catch {
+      // Capture can fail if the pointer was already released.
+    }
   }
 
   function endPointer() {
@@ -76,9 +104,21 @@ export function createSelectionController({
     clearTimeout(state.longPressTimer);
   }
 
+  function enterSelectionMode(cell) {
+    state.selectionMode = true;
+    state.longPressActive = true;
+    state.anchorIndex = Number(cell.dataset.index);
+    state.dayKey = cell.dataset.day;
+    timeline.classList.add("selecting");
+    capturePointer(state.pointerId);
+    selectRange(cell, cell);
+    navigator.vibrate?.(18);
+  }
+
   function onPointerDown(event) {
     const cell = event.target.closest(".cell");
-    if (!cell || event.button) return;
+    if (!cell) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
 
     state.pointerId = event.pointerId;
     state.startCell = cell;
@@ -87,14 +127,25 @@ export function createSelectionController({
     state.moved = false;
     state.longPressActive = false;
     state.selecting = true;
+    state.downAt = Date.now();
 
     clearTimeout(state.longPressTimer);
+
+    if (state.selectionMode) {
+      if (cell.dataset.day !== state.dayKey) {
+        state.selecting = false;
+        state.pointerId = null;
+        state.startCell = null;
+        return;
+      }
+      timeline.classList.add("selecting");
+      capturePointer(event.pointerId);
+      return;
+    }
+
     state.longPressTimer = setTimeout(() => {
       if (!state.selecting || state.moved) return;
-      state.longPressActive = true;
-      timeline.classList.add("selecting");
-      timeline.setPointerCapture?.(state.pointerId);
-      selectRange(cell, cell);
+      enterSelectionMode(cell);
     }, LONG_PRESS_MS);
   }
 
@@ -102,17 +153,27 @@ export function createSelectionController({
     if (!state.selecting || event.pointerId !== state.pointerId) return;
     const dx = event.clientX - state.startX;
     const dy = event.clientY - state.startY;
-    if (!state.longPressActive && Math.hypot(dx, dy) > MOVE_THRESHOLD_PX) {
+    const distance = Math.hypot(dx, dy);
+
+    if (!state.selectionMode && !state.longPressActive && distance > LONG_PRESS_CANCEL_PX) {
       state.moved = true;
       clearTimeout(state.longPressTimer);
       return;
     }
-    if (!state.longPressActive) return;
+
+    if (!state.selectionMode && !state.longPressActive) return;
+
+    if (distance > MOVE_THRESHOLD_PX) state.moved = true;
     event.preventDefault();
     const cell = cellFromPoint(event.clientX, event.clientY);
-    if (cell && cell.dataset.day === state.startCell.dataset.day) {
-      selectRange(state.startCell, cell);
+    if (state.longPressActive) {
+      if (cell && cell.dataset.day === state.startCell?.dataset.day) {
+        selectRange(state.startCell, cell);
+        state.anchorIndex = Number(state.startCell.dataset.index);
+      }
+      return;
     }
+    extendToCell(cell);
   }
 
   function onPointerUp(event) {
@@ -120,12 +181,13 @@ export function createSelectionController({
     const cell = state.startCell;
     const wasLongPress = state.longPressActive;
     const moved = state.moved;
+    const inSelectionMode = state.selectionMode;
     endPointer();
 
-    if (wasLongPress) {
-      if (state.selected.size <= 1) {
-        onTap(cell);
-      }
+    if (wasLongPress) return;
+
+    if (inSelectionMode) {
+      if (cell) extendToCell(cellFromPoint(event.clientX, event.clientY) || cell);
       return;
     }
 
@@ -136,13 +198,35 @@ export function createSelectionController({
 
   function onPointerCancel(event) {
     if (event.pointerId !== state.pointerId) return;
+    const heldFor = Date.now() - state.downAt;
+    const cell = state.startCell;
+    if (
+      !state.selectionMode &&
+      !state.moved &&
+      cell &&
+      (state.longPressActive || heldFor >= LONG_PRESS_MS)
+    ) {
+      enterSelectionMode(cell);
+    }
     endPointer();
   }
 
+  function onTouchMove(event) {
+    if (state.longPressActive || (state.selectionMode && state.selecting)) {
+      event.preventDefault();
+    }
+  }
+
+  function onContextMenu(event) {
+    if (event.target.closest(".cell")) event.preventDefault();
+  }
+
   timeline.addEventListener("pointerdown", onPointerDown);
-  timeline.addEventListener("pointermove", onPointerMove);
+  timeline.addEventListener("pointermove", onPointerMove, { passive: false });
   timeline.addEventListener("pointerup", onPointerUp);
   timeline.addEventListener("pointercancel", onPointerCancel);
+  timeline.addEventListener("touchmove", onTouchMove, { passive: false });
+  timeline.addEventListener("contextmenu", onContextMenu);
 
   return {
     getSelectedStarts: () => [...state.selected],
@@ -150,6 +234,11 @@ export function createSelectionController({
     setSelected(starts, dayKey) {
       state.selected = new Set(starts);
       state.dayKey = dayKey;
+      state.selectionMode = starts.length > 0;
+      const first = starts[0]
+        ? timeline.querySelector(`.cell[data-start="${CSS.escape(starts[0])}"]`)
+        : null;
+      state.anchorIndex = first ? Number(first.dataset.index) : null;
       paint();
     },
   };

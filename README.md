@@ -137,7 +137,7 @@ Keep backups private. They contain health observations.
 2. On first launch, read the medical disclaimer, tick the acknowledgement checkbox, and continue. Confirm the timeline stays blocked until that happens.
 3. Open the timeline and confirm 7 day columns with 48 cells each.
 4. Tap a cell, record a condition, save, then reload the page and confirm the record remains.
-5. Long-press and drag within one day to select several cells, then save.
+5. Long-press a cell to enter selection mode, then drag or tap other cells of the same day to select several intervals, then save.
 6. Change language and confirm the interface updates immediately while stored values stay the same.
 7. Change the starting hour and confirm existing records keep their original times.
 8. After the first load, disable the network and confirm the app still opens and saved data remains available.
