@@ -61,7 +61,6 @@ export function createRecordModal({ root, onSave, onClose }) {
       `<button type="button" class="choice" data-sleep="sleeping">${t("sleeping")}</button>`,
     ].join("");
 
-    const selectedIds = new Set(draft.values.symptoms || []);
     const options = [...draft.catalog];
     (draft.values.symptoms || []).forEach((id) => {
       if (!options.some((option) => option.id === id)) options.push({ id });
@@ -69,11 +68,12 @@ export function createRecordModal({ root, onSave, onClose }) {
     symptomChoices.innerHTML = options
       .map(
         (item) =>
-          `<button type="button" class="choice${selectedIds.has(item.id) && !draft.mixed.symptoms ? " active" : ""}" data-symptom="${item.id}">${escapeHtml(symptomLabel(item.id, draft.catalog))}</button>`
+          `<button type="button" class="choice" data-symptom="${item.id}">${escapeHtml(symptomLabel(item.id, draft.catalog))}</button>`
       )
       .join("");
     symptomsEmpty.hidden = options.length > 0;
     symptomsEmpty.classList.toggle("hidden", options.length > 0);
+    syncUi();
   }
 
   function escapeHtml(value) {
@@ -108,6 +108,12 @@ export function createRecordModal({ root, onSave, onClose }) {
       button.classList.toggle(
         "active",
         !draft.mixed.sleeping && draft.values.sleeping === value
+      );
+    });
+    symptomChoices.querySelectorAll("[data-symptom]").forEach((button) => {
+      button.classList.toggle(
+        "active",
+        !draft.mixed.symptoms && draft.values.symptoms.includes(button.dataset.symptom)
       );
     });
     extraDoseInput.indeterminate = Boolean(draft.mixed.extraDose);
@@ -193,7 +199,6 @@ export function createRecordModal({ root, onSave, onClose }) {
     renderChoices();
     applyI18n(root);
     root.querySelector("[data-close-modal].icon-btn").innerHTML = icon("x");
-    syncUi();
     root.hidden = false;
     root.classList.remove("hidden");
   }
@@ -325,7 +330,6 @@ export function createRecordModal({ root, onSave, onClose }) {
     };
     draft.dirty = new Set(["condition", "doseLevel", "sleeping", "extraDose", "notes", "symptoms"]);
     renderChoices();
-    syncUi();
   });
 
   cancelBtn.addEventListener("click", close);
