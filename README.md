@@ -1,6 +1,6 @@
 # ProDuoTrack
 
-ProDuoTrack is a touch-first Progressive Web App for recording the daily condition of a Parkinson's patient receiving Produodopa treatment. It is a personal monitoring diary, not a diagnostic or treatment-recommendation system. It has not been clinically validated. See [DISCLAIMER.md](DISCLAIMER.md).
+ProDuoTrack is a touch-first Progressive Web App for recording the daily condition of a Parkinson's patient receiving Produo treatment. It is a personal monitoring diary, not a diagnostic or treatment-recommendation system. It has not been clinically validated. See [DISCLAIMER.md](DISCLAIMER.md).
 
 The first version stores all observations locally in the browser (IndexedDB). It is designed so a later synchronization layer can be added without rewriting the user interface.
 

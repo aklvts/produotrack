@@ -1,7 +1,7 @@
 {
   "name": "ProDuoTrack",
   "short_name": "ProDuoTrack",
-  "description": "Daily monitoring diary for Produodopa treatment observation",
+  "description": "Daily monitoring diary for Produo treatment observation",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
